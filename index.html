@@ -8,11 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+ 
 </head>
 <body>
 
 <canvas id="game-canvas"></canvas>
 <canvas id="confetti-canvas"></canvas>
+<div id="vignette"></div>
+<div id="speed-fx"></div>
 
 <div id="boot">
   <div class="welcome-wrap">
@@ -62,11 +65,14 @@
 
 <div id="park-hint">HOLD STILL TO PARK…</div>
 
-<div id="touch-controls">
-  <div class="tbtn" id="btn-up">▲</div>
+<div id="touch-steer">
   <div class="tbtn" id="btn-left">◀</div>
-  <div class="tbtn" id="btn-down">▼</div>
   <div class="tbtn" id="btn-right">▶</div>
+</div>
+
+<div id="touch-drive">
+  <div class="tbtn" id="btn-up">▲</div>
+  <div class="tbtn" id="btn-down">▼</div>
 </div>
 
 <div id="modal-backdrop">
@@ -110,7 +116,7 @@
     <div class="proj-head">
       <div>
         <div class="proj-name">Full Stack Developer Intern</div>
-        <div class="proj-role">E-WEB Digital · Chh. Sambhajinagar</div>
+        <div class="proj-role">E-WEB Digital · Chh. Sambhajinagar<br>Oct 2024 – Aug 2025</div>
       </div>
       <span class="exp-badge">INTERNSHIP</span>
     </div>
@@ -236,7 +242,8 @@
     <a class="btn primary" href="mailto:rohannagpure2022@gmail.com">✉ Email Rohan</a>
     <a class="btn" href="tel:+919527552363">☎ +91 9527552363</a>
   </div>
-  <div class="final-loc">Buldhana, Maharashtra, India</div>
+  <div class="final-loc">Pune, Maharashtra, India</div>
+  <button id="modal-continue" class="freeroam-btn">Keep exploring the city →</button>
 </template>
 
  <script src="./main.js"></script>
