@@ -1,4 +1,4 @@
-
+ 
 setTimeout(()=>document.getElementById('start-btn').classList.add('show'), 2400);
 document.getElementById('start-btn').addEventListener('click', ()=>{
   document.getElementById('start-btn').style.display='none';
@@ -19,7 +19,8 @@ function launchGame(){
     document.getElementById('compass-wrap').classList.add('show');
     document.getElementById('minimap-wrap').classList.add('show');
     if(window.matchMedia('(max-width:820px)').matches){
-      document.getElementById('touch-controls').classList.add('show');
+      document.getElementById('touch-steer').classList.add('show');
+      document.getElementById('touch-drive').classList.add('show');
     }
     gameStarted = true;
   }, 300);
@@ -71,11 +72,12 @@ animateConfetti();
 
 const modalBackdrop = document.getElementById('modal-backdrop');
 const modalCard = document.getElementById('modal-card');
-function openModal(key){
+function openModal(key, isReview){
   const tpl = document.getElementById('content-'+key);
   modalCard.innerHTML = '';
   const titleMap={edu:'Education',exp:'Experience',proj:'Projects',skill:'Skill Tree',final:'Deployment'};
   const iconMap={edu:'🎓',exp:'⚡',proj:'⌘',skill:'✦',final:'🚀'};
+  const bayNum = bayOrder.indexOf(key)+1;
 
   const scrollWrap = document.createElement('div');
   scrollWrap.className = 'modal-scroll';
@@ -83,7 +85,11 @@ function openModal(key){
 
   const hero=document.createElement('div');
   hero.className='mission-hero';
-  hero.innerHTML=`<div class="mission-kicker">MISSION COMPLETE · BAY ${String(activeBayIdx+1).padStart(2,'0')}</div>
+  hero.innerHTML = isReview
+    ? `<div class="mission-kicker">REVISITING · BAY ${String(bayNum).padStart(2,'0')}</div>
+    <div class="mission-heading"><div class="mission-icon">${iconMap[key]}</div><div><div class="modal-title">${titleMap[key]}</div><div class="modal-sub">Parked again — here's a recap</div></div><div class="mission-status">✓ CLEARED</div></div>
+    <div class="mission-meta"><span class="mission-chip">✓ OBJECTIVE CLEARED</span><span class="mission-chip">ROHAN_NAGPURE</span></div>`
+    : `<div class="mission-kicker">MISSION COMPLETE · BAY ${String(bayNum).padStart(2,'0')}</div>
     <div class="mission-heading"><div class="mission-icon">${iconMap[key]}</div><div><div class="modal-title">${titleMap[key]}</div><div class="modal-sub">Achievement unlocked — progress saved to portfolio</div></div><div class="mission-status">+100 XP</div></div>
     <div class="mission-meta"><span class="mission-chip">✓ OBJECTIVE CLEARED</span><span class="mission-chip">CITY RUN COMPLETE</span><span class="mission-chip">ROHAN_NAGPURE</span></div>`;
   scrollWrap.appendChild(hero);
@@ -132,12 +138,24 @@ function openModal(key){
 }
 function closeModal(){
   modalBackdrop.classList.remove('show');
-  advanceToNextBay();
+  if(reviewMode){
+    reviewMode = false;
+    inputLocked = false;
+  } else {
+    advanceToNextBay();
+  }
+}
+function reopenBayInfo(key){
+  reviewMode = true;
+  inputLocked = true;
+  showToast('<b>Reviewing</b><br>' + bayLabels[key]);
+  openModal(key, true);
 }
 
 let activeBayIdx = 0;
 let gameStarted = false;
 let inputLocked = false;
+let reviewMode = false;
 
 function completeBay(key){
   if(completedBays.has(key)) return;
@@ -713,6 +731,28 @@ function drawMinimap(){
 let crashCooldown = 0;
 let cameraShake = 0;
 const crashParticles = [];
+
+let skidTimer = 0;
+const skidMarks = [];
+const skidMat = new THREE.MeshBasicMaterial({color:0x0a0a0a, transparent:true, opacity:0.4, depthWrite:false});
+const SKID_CAP = isMobile ? 30 : 70;
+function spawnSkid(x,z,heading){
+  [-1.06,1.06].forEach(lx=>{
+    const wx = x + lx*Math.cos(heading) + (-1.3)*Math.sin(heading);
+    const wz = z - lx*Math.sin(heading) + (-1.3)*Math.cos(heading);
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.55), skidMat.clone());
+    mark.rotation.x = -Math.PI/2;
+    mark.rotation.z = -heading;
+    mark.position.set(wx, 0.02, wz);
+    scene.add(mark);
+    skidMarks.push({mesh:mark, life:0});
+  });
+  while(skidMarks.length > SKID_CAP){
+    const old = skidMarks.shift();
+    scene.remove(old.mesh);
+    old.mesh.material.dispose();
+  }
+}
 function hitsBuilding(x,z){
   const r = 1.35;
   return buildingColliders.some(b=>{
@@ -782,7 +822,13 @@ function bindTouch(id, key){
 bindTouch('btn-up','up'); bindTouch('btn-down','down'); bindTouch('btn-left','left'); bindTouch('btn-right','right');
 
 let parkDwell = 0;
+let revisitDwell = 0;
+let revisitKey = null;
 const parkHint = document.getElementById('park-hint');
+const hudSpeedEl = document.getElementById('hud-speed');
+const speedFxEl = document.getElementById('speed-fx');
+const compassArrowEl = document.getElementById('compass-arrow');
+const compassDistEl = document.getElementById('compass-dist');
 
 const clock = new THREE.Clock();
 let frameCount = 0;
@@ -805,6 +851,14 @@ function animate(){
     if(keys.left) carState.heading += TURN_RATE*dt*turnFactor*(carState.speed>=0?1:-1);
     if(keys.right) carState.heading -= TURN_RATE*dt*turnFactor*(carState.speed>=0?1:-1);
 
+    if((keys.left||keys.right) && Math.abs(carState.speed) > 6.5){
+      skidTimer -= dt;
+      if(skidTimer <= 0){
+        skidTimer = isMobile ? 0.09 : 0.05;
+        spawnSkid(carState.x, carState.z, carState.heading);
+      }
+    }
+
     const fwd = new THREE.Vector3(Math.sin(carState.heading), 0, Math.cos(carState.heading));
     const prevX = carState.x, prevZ = carState.z;
     carState.x += fwd.x * carState.speed * dt;
@@ -818,7 +872,8 @@ function animate(){
 
     car.userData.wheels.forEach(w=>{ w.children[0].rotation.x += carState.speed*dt*2.2; w.children[1].rotation.x += carState.speed*dt*2.2; });
 
-    document.getElementById('hud-speed').textContent = Math.round(Math.abs(carState.speed)*11) + ' km/h';
+    hudSpeedEl.textContent = Math.round(Math.abs(carState.speed)*11) + ' km/h';
+    speedFxEl.style.opacity = Math.max(0, (Math.abs(carState.speed) - MAXSPEED*0.55) / (MAXSPEED*0.45));
 
     const camDist = 8, camHeight = 4.2;
     const desired = new THREE.Vector3(
@@ -838,11 +893,12 @@ function animate(){
       const targetAngle = Math.atan2(dx,dz);
       let rel = targetAngle - carState.heading;
       rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-      document.getElementById('compass-arrow').style.transform = 'rotate(' + (rel*180/Math.PI) + 'deg)';
-      document.getElementById('compass-dist').textContent = Math.round(dist) + 'm away';
+      compassArrowEl.style.transform = 'rotate(' + (rel*180/Math.PI) + 'deg)';
+      compassDistEl.textContent = Math.round(dist) + 'm away';
 
       if(dist < 3.2 && Math.abs(carState.speed) < 1.3){
         parkDwell += dt;
+        parkHint.textContent = 'HOLD STILL TO PARK…';
         parkHint.classList.add('show');
         if(parkDwell > 0.55){
           parkDwell = 0;
@@ -853,6 +909,31 @@ function animate(){
         parkDwell = 0;
         parkHint.classList.remove('show');
       }
+    }
+
+    /* revisit a completed bay by parking near it again */
+    let nearCompletedKey = null;
+    for(const b of bayDefs){
+      if(!completedBays.has(b.key)) continue;
+      const rdx = b.x - carState.x, rdz = b.z - carState.z;
+      if(Math.sqrt(rdx*rdx + rdz*rdz) < 3.2){ nearCompletedKey = b.key; break; }
+    }
+    if(nearCompletedKey && Math.abs(carState.speed) < 1.3){
+      if(revisitKey !== nearCompletedKey){ revisitKey = nearCompletedKey; revisitDwell = 0; }
+      revisitDwell += dt;
+      parkHint.textContent = 'HOLD STILL TO REVISIT…';
+      parkHint.classList.add('show');
+      if(revisitDwell > 2.2){
+        revisitDwell = 0;
+        revisitKey = null;
+        parkHint.classList.remove('show');
+        parkHint.textContent = 'HOLD STILL TO PARK…';
+        reopenBayInfo(nearCompletedKey);
+      }
+    } else {
+      revisitDwell = 0;
+      revisitKey = null;
+      parkHint.classList.remove('show');
     }
   }
 
@@ -908,6 +989,12 @@ function animate(){
     cameraShake=Math.max(0,cameraShake-dt);
     camera.position.x+=(Math.random()-0.5)*cameraShake*0.18;
     camera.position.y+=(Math.random()-0.5)*cameraShake*0.10;
+  }
+
+  for(let i=skidMarks.length-1;i>=0;i--){
+    const s = skidMarks[i]; s.life += dt;
+    if(s.life > 1.2) s.mesh.material.opacity = Math.max(0, 0.4 - (s.life-1.2)*0.15);
+    if(s.life > 4.0){ scene.remove(s.mesh); s.mesh.material.dispose(); skidMarks.splice(i,1); }
   }
 
   if(!isMobile || frameCount % 3 === 0){
