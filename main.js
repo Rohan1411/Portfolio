@@ -1,4 +1,4 @@
- 
+
 setTimeout(()=>document.getElementById('start-btn').classList.add('show'), 2400);
 document.getElementById('start-btn').addEventListener('click', ()=>{
   document.getElementById('start-btn').style.display='none';
@@ -18,7 +18,7 @@ function launchGame(){
     document.getElementById('hud').classList.add('show');
     document.getElementById('compass-wrap').classList.add('show');
     document.getElementById('minimap-wrap').classList.add('show');
-    if(window.matchMedia('(max-width:820px)').matches){
+    if(window.matchMedia('(hover: none) and (pointer: coarse)').matches){
       document.getElementById('touch-steer').classList.add('show');
       document.getElementById('touch-drive').classList.add('show');
     }
