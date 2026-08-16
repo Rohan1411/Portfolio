@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rohan Nagpure — Drive to Deploy</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<div id="boot">
+  <div class="welcome-wrap">
+    <div class="welcome-kicker">WELCOME TO</div>
+    <div class="welcome-name">ROHAN'S <span>PORTFOLIO</span></div>
+    <div class="welcome-line"></div>
+    <div class="welcome-role">BCA GRADUATE · FULL STACK DEVELOPER</div>
+
+    <div class="intro-instructions">
+      <div class="intro-title">YOUR MISSION</div>
+      <div class="intro-text">Drive through the city and park at each marked bay to unlock Education, Experience, Projects, Skills and finally Deploy.</div>
+      <div class="intro-controls">
+        <span><b>W A S D</b> / <b>ARROW KEYS</b> — DRIVE</span>
+        <span><b>SPACE</b> — BRAKE</span>
+      </div>
+    </div>
+
+    <button id="start-btn">START ENGINE <span>→</span></button>
+    <div id="loading-bar-wrap"><div id="loading-bar"></div></div>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="hud-level" id="hud-level">LVL 1</div>
+  <div class="hud-xp-wrap">
+    <div class="hud-xp-label"><span>XP</span><span id="hud-xp-text">0/500</span></div>
+    <div class="hud-xp-track"><div class="hud-xp-fill" id="hud-xp-fill"></div></div>
+  </div>
+  <div class="hud-speed" id="hud-speed">0 km/h</div>
+  <div class="hud-bays">
+    <div class="hud-dot" data-m="edu"></div>
+    <div class="hud-dot" data-m="exp"></div>
+    <div class="hud-dot" data-m="proj"></div>
+    <div class="hud-dot" data-m="skill"></div>
+    <div class="hud-dot" data-m="final"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<div id="minimap-wrap"><canvas id="minimap"></canvas></div>
+
+<div id="compass-wrap">
+  <div id="compass"><div id="compass-arrow"></div></div>
+  <div id="compass-label">Drive to <b id="compass-target">EDUCATION</b><br><span id="compass-dist" class="compass-dist"></span></div>
+</div>
+
+<div id="park-hint">HOLD STILL TO PARK…</div>
+
+<div id="touch-controls">
+  <div class="tbtn" id="btn-up">▲</div>
+  <div class="tbtn" id="btn-left">◀</div>
+  <div class="tbtn" id="btn-down">▼</div>
+  <div class="tbtn" id="btn-right">▶</div>
+</div>
+
+<div id="modal-backdrop">
+  <div id="modal-card"></div>
+</div>
+
+<template id="content-edu">
+  <div class="modal-tag">BAY 01 · PARKED</div>
+  <div class="modal-title">Education</div>
+  <div class="modal-sub">// character build — stats acquired</div>
+  <div class="stat-block">
+    <div class="stat-top">
+      <span class="stat-name">Master of Computer Applications (MCA)<span class="stat-sub">Vindhyachal Shikshan Sanstha, Jalna · In progress — Expected 2027</span></span>
+      <span class="stat-val stat-inprogress">IN PROGRESS</span>
+    </div>
+    <div class="stat-track"><div class="stat-fill stat-fill-pulse" data-target="42%"></div></div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-top">
+      <span class="stat-name">Bachelor of Computer Applications (BCA)<span class="stat-sub">Hi-Tech College of Management and Computer Science · Aug 2022 – May 2025</span></span>
+      <span class="stat-val">CGPA 6.15 / 10</span>
+    </div>
+    <div class="stat-track"><div class="stat-fill" data-target="61.5%"></div></div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-top">
+      <span class="stat-name">HSC, Class XII<span class="stat-sub">Rajarshi Shahu Jr. College · Jun 2020 – Apr 2022</span></span>
+      <span class="stat-val">77.50%</span>
+    </div>
+    <div class="stat-track"><div class="stat-fill" data-target="77.5%"></div></div>
+  </div>
+  <button id="modal-continue">Continue driving →</button>
+</template>
+
+<template id="content-exp">
+  <div class="modal-tag">BAY 02 · PARKED</div>
+  <div class="modal-title">Experience</div>
+  <div class="modal-sub">// field log — internship deployment</div>
+
+  <div class="proj-card">
+    <div class="proj-head">
+      <div>
+        <div class="proj-name">Full Stack Developer Intern</div>
+        <div class="proj-role">E-WEB Digital · Chh. Sambhajinagar</div>
+      </div>
+      <span class="exp-badge">INTERNSHIP</span>
+    </div>
+    <div class="boss-tags">
+      <span class="boss-tag">React</span><span class="boss-tag">HTML/CSS/JS</span><span class="boss-tag">PHP</span><span class="boss-tag">MySQL</span><span class="boss-tag">Git / GitHub</span>
+    </div>
+    <ul class="boss-feats">
+      <li>Built and shipped <b>live client websites</b> end-to-end — Medvelis Pharmaceuticals and Oscillation Energy LLP</li>
+      <li>Worked across <b>frontend and backend modules</b> of real, production web applications</li>
+      <li>Wrote <b>clean, maintainable, reusable</b> component-based code</li>
+      <li>Debugged issues and improved application performance ahead of client handoff</li>
+      <li>Managed source code, branches, and collaboration using <b>Git and GitHub</b></li>
+    </ul>
+  </div>
+
+  <button id="modal-continue">Continue driving →</button>
+</template>
+
+<template id="content-proj">
+  <div class="modal-tag">BAY 03 · PARKED</div>
+  <div class="modal-title">Projects</div>
+  <div class="modal-sub">// 3 builds shipped and deployed</div>
+
+  <div class="proj-card">
+    <div class="proj-head">
+      <div>
+        <div class="proj-name">Medvelis Pharmaceuticals</div>
+        <div class="proj-role">Internship project · E-WEB Digital</div>
+      </div>
+      <a href="https://www.medvelispharma.com/" target="_blank" rel="noopener" class="proj-link">Visit site ↗</a>
+    </div>
+    <div class="boss-tags">
+      <span class="boss-tag">React</span><span class="boss-tag">HTML</span><span class="boss-tag">CSS</span><span class="boss-tag">JavaScript</span><span class="boss-tag">Git / GitHub</span>
+    </div>
+    <ul class="boss-feats">
+      <li>Live company website for a dermatology &amp; cosmetology pharma brand — product catalog, about, and contact pages</li>
+      <li>Responsive UI with reusable components for maintainability and scale</li>
+      <li>Client-side form validation and cross-browser, mobile-responsive layout</li>
+    </ul>
+  </div>
+
+  <div class="proj-card">
+    <div class="proj-head">
+      <div>
+        <div class="proj-name">Oscillation Energy LLP</div>
+        <div class="proj-role">Internship project · E-WEB Digital</div>
+      </div>
+      <a href="https://www.oscillationenergy.com/" target="_blank" rel="noopener" class="proj-link">Visit site ↗</a>
+    </div>
+    <div class="boss-tags">
+      <span class="boss-tag">HTML</span><span class="boss-tag">CSS</span><span class="boss-tag">JavaScript</span><span class="boss-tag">Responsive UI</span>
+    </div>
+    <ul class="boss-feats">
+      <li>Live business site for a solar EPC company — services, project gallery, and testimonials</li>
+      <li>Built service and project showcase sections with an image/video gallery</li>
+      <li>Mobile-first layout tested across devices for a client-facing brand site</li>
+    </ul>
+  </div>
+
+  <div class="proj-card">
+    <div class="proj-head">
+      <div>
+        <div class="proj-name">Job Recruitment Portal</div>
+        <div class="proj-role">Academic project · BCA final year</div>
+      </div>
+    </div>
+    <div class="boss-tags">
+      <span class="boss-tag">PHP</span><span class="boss-tag">MySQL</span><span class="boss-tag">HTML</span><span class="boss-tag">CSS</span><span class="boss-tag">Bootstrap</span>
+    </div>
+    <ul class="boss-feats">
+      <li>Full job-portal platform connecting job seekers and employers with role-based login</li>
+      <li>Job posting, search &amp; filters, resume upload, and application tracking</li>
+      <li>Admin panel for managing vacancies, applications, and users</li>
+      <li>Built with a 3-member team, guided by Mr. V. R. Chhadikar</li>
+    </ul>
+  </div>
+
+  <button id="modal-continue">Continue driving →</button>
+</template>
+
+<template id="content-skill">
+  <div class="modal-tag">BAY 04 · PARKED</div>
+  <div class="modal-title">Skill tree</div>
+  <div class="modal-sub">// abilities unlocked</div>
+  <div class="tree-group">
+    <div class="tree-label">Frontend</div>
+    <div class="tree-nodes">
+      <div class="node">⚛️ React.js</div><div class="node">🅰️ Angular</div><div class="node">🌐 HTML5</div><div class="node">🎨 CSS3</div><div class="node">⚡ JavaScript (ES6)</div>
+    </div>
+  </div>
+  <div class="tree-group">
+    <div class="tree-label">Backend &amp; Database</div>
+    <div class="tree-nodes">
+      <div class="node">☕ Java</div><div class="node">🐘 PHP</div><div class="node">🔗 REST APIs</div><div class="node">🗄️ SQL (MySQL)</div><div class="node">🍃 MongoDB</div>
+    </div>
+  </div>
+  <div class="tree-group">
+    <div class="tree-label">CS Fundamentals</div>
+    <div class="tree-nodes">
+      <div class="node">🌳 Data Structures</div><div class="node">🧮 Algorithms</div><div class="node">⚠️ Exception Handling</div><div class="node">📊 SQL Joins &amp; Queries</div><div class="node">🔑 Normalization</div>
+    </div>
+  </div>
+  <div class="tree-group">
+    <div class="tree-label">Tools &amp; Version control</div>
+    <div class="tree-nodes">
+      <div class="node">🔧 Git</div><div class="node">🐙 GitHub</div><div class="node">💻 VS Code</div><div class="node">📮 Postman</div>
+    </div>
+  </div>
+  <div class="tree-group">
+    <div class="tree-label">Concepts</div>
+    <div class="tree-nodes">
+      <div class="node">🧩 OOP</div><div class="node">🏗️ MVC</div><div class="node">🔄 CRUD Operations</div>
+    </div>
+  </div>
+  <button id="modal-continue">Continue driving →</button>
+</template>
+
+<template id="content-final">
+  <div class="modal-tag">BAY 05 · DEPLOYED</div>
+  <div class="modal-title">Ready for deployment.</div>
+  <div class="modal-sub">All bays cleared. Rohan is production-ready and looking for a full-time full stack role.</div>
+  <div class="final-actions">
+    <a class="btn primary" href="mailto:rohannagpure2022@gmail.com">✉ Email Rohan</a>
+    <a class="btn" href="tel:+919527552363">☎ +91 9527552363</a>
+  </div>
+  <div class="final-loc">Buldhana, Maharashtra, India</div>
+</template>
+
+ <script src="./main.js"></script>
+</body>
+</html>
